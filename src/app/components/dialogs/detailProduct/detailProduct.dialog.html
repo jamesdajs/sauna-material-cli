@@ -1,4 +1,5 @@
 <h1 mat-dialog-title>Agregar productos</h1>
+<mat-progress-bar *ngIf="submitting" mode="indeterminate"></mat-progress-bar>
 <!-- 
   <mat-dialog-content>
   
@@ -86,64 +87,75 @@
   </mat-dialog-content>
 -->
 <mat-dialog-content class="dialog-content">
-  <section class="selection-section">
-    <div class="section-heading">
-      <h2>1. Elige una categoría</h2>
-      <span>{{ categoryData.length }} disponibles</span>
-    </div>
-    <mat-chip-listbox aria-label="Categorías de productos" class="category-list">
-      <mat-chip-option *ngFor="let item of categoryData" (click)="selectCategory(item.id)">
-        {{ item.name }}
-      </mat-chip-option>
-    </mat-chip-listbox>
-  </section>
-
-  <section class="selection-section">
-    <div class="section-heading">
-      <h2>2. Selecciona los productos</h2>
-      <span>{{ arrayProductSelect.length }} seleccionados</span>
-    </div>
-    <mat-selection-list aria-label="Productos disponibles" [multiple]="true" (selectionChange)="selectProduct($event)">
-      <mat-list-option *ngFor="let product of productData" [value]="product" [selected]="isProductSelected(product.id)" [disabled]="!product.state">
-        <span class="product-option">
-          <span>{{ product.name }}</span>
-          <strong>Bs. {{ product.price }}</strong>
-        </span>
-      </mat-list-option>
-    </mat-selection-list>
-    <p class="empty-state" *ngIf="!productData.length">Selecciona una categoría para ver sus productos.</p>
-  </section>
-
-  <section class="selection-section selected-section" *ngIf="arrayProductSelect.length">
-    <div class="section-heading">
-      <h2>3. Configura el pedido</h2>
-      <span>Se enviará al pedido actual</span>
-    </div>
-    <div class="selected-products">
-      <div class="selected-product" *ngFor="let item of arrayProductSelect">
-        <div class="selected-product-info">
-          <strong>{{ item.name }}</strong>
-          <span>Bs. {{ item.price }} por unidad</span>
+  <div class="product-dialog-layout">
+    <div class="product-browser">
+      <section class="selection-section">
+        <div class="section-heading">
+          <h2>1. Elige una categoría</h2>
+          <span>{{ categoryData.length }} disponibles</span>
         </div>
-        <mat-form-field appearance="outline" class="quantity-field">
-          <mat-label>Cantidad</mat-label>
-          <input type="number" matInput [(ngModel)]="item.cant" min="1" max="20">
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="state-field">
-          <mat-label>Estado</mat-label>
-          <mat-select [(ngModel)]="item.state">
-            <mat-option [value]="0">Pedido</mat-option>
-            <mat-option [value]="1">Entregado</mat-option>
-            <mat-option [value]="2">Entregado y pagado</mat-option>
-          </mat-select>
-        </mat-form-field>
-      </div>
+        <mat-chip-listbox aria-label="Categorías de productos" class="category-list">
+          <mat-chip-option *ngFor="let item of categoryData" (click)="selectCategory(item.id)">
+            {{ item.name }}
+          </mat-chip-option>
+        </mat-chip-listbox>
+      </section>
+
+      <section class="selection-section product-section">
+        <div class="section-heading">
+          <h2>2. Selecciona los productos</h2>
+          <span>{{ productData.length }} disponibles</span>
+        </div>
+        <mat-selection-list aria-label="Productos disponibles" [multiple]="true" (selectionChange)="selectProduct($event)">
+          <mat-list-option *ngFor="let product of productData" [value]="product" [selected]="isProductSelected(product.id)" [disabled]="!product.state">
+            <span class="product-option">
+              <span>{{ product.name }}</span>
+              <strong>Bs. {{ product.price }}</strong>
+            </span>
+          </mat-list-option>
+        </mat-selection-list>
+        <p class="empty-state" *ngIf="!productData.length">Selecciona una categoría para ver sus productos.</p>
+      </section>
     </div>
-  </section>
+
+    <section class="selection-section selected-section">
+      <div class="section-heading">
+        <h2>3. Productos seleccionados</h2>
+        <span>{{ arrayProductSelect.length }} seleccionados</span>
+      </div>
+
+      <div class="selected-products" *ngIf="arrayProductSelect.length; else noProductsSelected">
+        <div class="selected-product" *ngFor="let item of arrayProductSelect">
+          <div class="selected-product-info">
+            <strong>{{ item.name }}</strong>
+            <span>Bs. {{ item.price }} por unidad</span>
+          </div>
+          <div class="selected-product-fields">
+            <mat-form-field appearance="outline" class="quantity-field">
+              <mat-label>Cantidad</mat-label>
+              <input type="number" matInput [(ngModel)]="item.cant" min="1" max="20">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="state-field">
+              <mat-label>Estado</mat-label>
+              <mat-select [(ngModel)]="item.state">
+                <mat-option [value]="0">Pedido</mat-option>
+                <mat-option [value]="1">Entregado</mat-option>
+                <mat-option [value]="2">Entregado y pagado</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+      <ng-template #noProductsSelected>
+        <p class="empty-state">Los productos que agregues aparecerán aquí.</p>
+      </ng-template>
+    </section>
+  </div>
 </mat-dialog-content>
 <div mat-dialog-actions align="end">
-  <button mat-button (click)="onNoClick()">Cancelar</button>
-  <button mat-raised-button color="primary" (click)="create()" [disabled]="!arrayProductSelect.length" cdkFocusInitial>
-    Agregar productos
+  <button mat-button (click)="onNoClick()" [disabled]="submitting">Cancelar</button>
+  <button mat-raised-button color="primary" (click)="create()" [disabled]="submitting || !arrayProductSelect.length" cdkFocusInitial>
+    <mat-icon *ngIf="submitting">hourglass_top</mat-icon>
+    {{ submitting ? 'Agregando...' : 'Agregar productos' }}
   </button>
 </div>

@@ -27,6 +27,7 @@ import { environment } from "src/environments/environment";
   //customer
   export class DetailProductDialog implements OnInit {
     loginForm:FormGroup
+    submitting = false
     productData: Product[] = []
     categoryData: Category[] = []
     arrayProductSelect:DetailProductCreateRequest[] = []
@@ -60,9 +61,11 @@ import { environment } from "src/environments/environment";
       this.dialogRef.close();
     }
     create(): void {
-      if (!this.arrayProductSelect.length) {
+      if (this.submitting || !this.arrayProductSelect.length) {
         return;
       }
+
+      this.submitting = true;
 
       const requests = this.arrayProductSelect.map(product =>
         this.detailService.create({
@@ -71,9 +74,15 @@ import { environment } from "src/environments/environment";
         })
       );
 
-      forkJoin(requests).subscribe(() => {
-        this.dialogRef.close(true);
-      })
+      forkJoin(requests).subscribe({
+        next: () => {
+          this.dialogRef.close(true);
+        },
+        error: error => {
+          this.submitting = false;
+          console.error(error);
+        }
+      });
     }
     validar(text:string,name:string){
         return this.errorform.validar(text,name,this.loginForm)

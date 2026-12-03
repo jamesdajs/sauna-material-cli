@@ -1,7 +1,17 @@
 .dialog-content
-  width: min(760px, 90vw)
-  max-height: 70vh
-  padding: 0 8px 8px
+  width: 100%
+  max-height: calc(88vh - 144px)
+  padding: 0 16px 16px
+  box-sizing: border-box
+
+.product-dialog-layout
+  display: grid
+  grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr)
+  align-items: start
+  gap: 24px
+
+.product-browser
+  min-width: 0
 
 .selection-section
   padding: 16px 0
@@ -30,7 +40,7 @@
 
 mat-selection-list
   padding: 0
-  max-height: 220px
+  max-height: 42vh
   overflow-y: auto
   border: 1px solid #e5e7eb
   border-radius: 8px
@@ -51,6 +61,11 @@ mat-selection-list
   text-align: center
 
 .selected-section
+  position: sticky
+  top: 0
+  min-width: 0
+  max-height: calc(88vh - 170px)
+  overflow-y: auto
   border-bottom: 0
 
 .selected-products
@@ -58,17 +73,25 @@ mat-selection-list
   gap: 10px
 
 .selected-product
-  display: grid
-  grid-template-columns: minmax(0, 1fr) 120px 170px
-  align-items: center
+  display: flex
+  flex-direction: column
+  align-items: stretch
   gap: 12px
   padding: 12px
   border: 1px solid #e5e7eb
   border-radius: 8px
 
+.selected-product-fields
+  display: grid
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr)
+  gap: 10px
+
 .selected-product-info
   display: grid
   gap: 4px
+
+  strong
+    overflow-wrap: anywhere
 
   span
     color: #6b7280
@@ -78,15 +101,31 @@ mat-selection-list
 .state-field
   width: 100%
 
-mat-form-field
+.selected-section mat-form-field
   font-size: 13px
 
-@media (max-width: 600px)
+@media (max-width: 800px)
+  .product-dialog-layout
+    grid-template-columns: minmax(0, 1fr)
+    gap: 0
+
+  .selected-section
+    position: static
+    max-height: none
+    overflow: visible
+
+  .product-section mat-selection-list
+    max-height: 32vh
+
+@media (max-width: 480px)
   .dialog-content
-    width: auto
+    padding: 0 8px 8px
 
-  .selected-product
-    grid-template-columns: 1fr 1fr
+  .section-heading
+    align-items: flex-start
+    flex-direction: column
+    gap: 4px
 
-  .selected-product-info
-    grid-column: 1 / -1
+  .selected-product-fields
+    grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr)
+    gap: 8px

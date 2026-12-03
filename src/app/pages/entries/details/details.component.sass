@@ -6,6 +6,9 @@
   display: grid
   gap: 20px
 
+.print-brand
+  display: none
+
 .entry-header
   display: flex
   align-items: center
@@ -61,10 +64,16 @@
   strong
     font-size: 20px
 
-.paid-value
-  display: flex
-  align-items: center
-  gap: 4px
+.paid-amount-field
+  width: 100%
+  margin-top: 4px
+
+.paid-amount-status
+  color: #4b5563
+  font-size: 12px
+
+  &.error
+    color: #b91c1c
 
 .summary-card.highlight
   border-color: #c4b5fd
@@ -109,6 +118,9 @@
   border-top: 1px solid #e5e7eb
   background: #fff
 
+.print-product-total
+  display: none
+
 .product-total-row
   display: flex
   justify-content: space-between
@@ -152,16 +164,50 @@
   :host
     padding: 0
 
+  .print-brand
+    display: block !important
+    margin: 0 0 5px
+    font-size: 12pt
+    font-weight: 700
+    text-align: center
+
+  .entry-header,
   .action-toolbar,
-  .observation-card > button,
-  .paid-value button
+  .summary-grid,
+  .observation-card,
+  .product-totals,
+  mat-divider
     display: none !important
 
   .details-page
-    gap: 10px
+    gap: 5px
 
   .responsive-table
     overflow: visible
 
     table
       min-width: 0
+
+    .print-product-total
+      display: flex !important
+      justify-content: space-between
+      gap: 4px
+      padding: 2px 1px
+      border-top: 1px solid #000
+      font-size: 6pt
+      font-weight: 700
+
+    .mat-column-lockers,
+    .mat-column-paid,
+    .mat-column-state
+      display: none !important
+
+    th,
+    td
+      height: auto !important
+      padding: 1px !important
+      font-size: 6pt !important
+      line-height: 1 !important
+
+    tr
+      height: auto !important

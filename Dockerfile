@@ -17,7 +17,7 @@ COPY . .
 # Compila la aplicación en modo producción. 
 # Esto genera los archivos estáticos en el directorio 'dist/' o 'dist/nombre-de-tu-app'.
 # Asumimos que 'npm run build' ejecuta 'ng build'.
-RUN npm run build -- --configuration=production
+RUN npm run build -- --configuration=production --output-path=dist/material
 
 
 # ====================================================================

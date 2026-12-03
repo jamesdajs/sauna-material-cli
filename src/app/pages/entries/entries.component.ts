@@ -15,7 +15,7 @@ import { NavService } from 'src/app/services/nav.service';
   styleUrls: ['./entries.component.sass']
 })
 export class EntriesComponent {
-  displayedColumns: string[] = ['ci', 'name','lockers', 'state', 'options'];
+  displayedColumns: string[] = ['ci', 'name', 'lockers', 'state'];
   dataSource: MatTableDataSource<Entry>;
   @ViewChild(MatPaginator) paginator: MatPaginator;
   @ViewChild(MatSort) sort: MatSort;

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -17,10 +17,14 @@ import { NavService } from 'src/app/services/nav.service';
   templateUrl: './details.component.html',
   styleUrls: ['./details.component.sass']
 })
-export class DetailsComponent {
+export class DetailsComponent implements OnDestroy {
   id:string
   entry:Entry
   loading:boolean = true
+  paidAmount: number | null = 0
+  paidAmountSaving = false
+  paidAmountStatus = ''
+  private paidAmountSaveTimer?: ReturnType<typeof setTimeout>
   displayedColumns: string[] = [ 'name', 'lockers','price','cant','total','paid'];
   displayedProductColumns: string[] = [ 'name', 'price','cant','state', 'total'];
   dataSource: MatTableDataSource<Detail>;
@@ -62,6 +66,7 @@ export class DetailsComponent {
       next: (res) => {
         console.log(res);
         this.entry = res
+        this.paidAmount = Number(res.paid) || 0
         this.dataSource= new MatTableDataSource(res.details)
         const productsByHour = [...res.detailsProduct].sort((first, second) => {
           const firstTime = new Date(first.createAt).getTime();
@@ -85,6 +90,63 @@ export class DetailsComponent {
         this.loading = false
       },
     })
+  }
+  ngOnDestroy(): void {
+    if (this.paidAmountSaveTimer) {
+      clearTimeout(this.paidAmountSaveTimer)
+    }
+  }
+  onPaidAmountChange(amount: number | null): void {
+    this.paidAmount = amount
+    this.paidAmountStatus = ''
+    if (this.paidAmountSaveTimer) {
+      clearTimeout(this.paidAmountSaveTimer)
+    }
+
+    if (amount === null || !Number.isFinite(amount) || amount < 0) {
+      return
+    }
+
+    this.paidAmountSaveTimer = setTimeout(() => {
+      this.paidAmountSaveTimer = undefined
+      this.savePaidAmount()
+    }, 1000)
+  }
+  savePaidAmount(): void {
+    if (this.paidAmountSaveTimer) {
+      clearTimeout(this.paidAmountSaveTimer)
+      this.paidAmountSaveTimer = undefined
+    }
+
+    const amount = this.paidAmount
+    if (amount === null || !Number.isFinite(amount) || amount < 0) {
+      this.paidAmountStatus = 'Ingresa un monto igual o mayor a 0.'
+      return
+    }
+
+    if (amount === Number(this.entry.paid || 0) || this.paidAmountSaving) {
+      return
+    }
+
+    this.paidAmountSaving = true
+    this.paidAmountStatus = 'Guardando...'
+    this.entryService.update(this.entry.id, { paid: amount })
+      .subscribe({
+        next: (res) => {
+          this.entry.paid = Number(res.paid)
+          this.paidAmount = this.entry.paid
+          this.paidAmountStatus = 'Guardado'
+        },
+        error: (error) => {
+          console.error(error)
+          this.paidAmountSaving = false
+          this.paidAmount = Number(this.entry.paid || 0)
+          this.paidAmountStatus = 'No se pudo guardar. Intenta nuevamente.'
+        },
+        complete: () => {
+          this.paidAmountSaving = false
+        }
+      })
   }
   openCreateDetailDialog():void {
     const dialogRef = this.dialog.open(DetailDialog, {
@@ -112,6 +174,10 @@ export class DetailsComponent {
   openCreateDetailProductDialog():void {
     const dialogRef = this.dialog.open(DetailProductDialog, {
       data:this.entry,
+      width: '1080px',
+      maxWidth: '96vw',
+      height: '88vh',
+      maxHeight: '900px',
     });
 
     dialogRef.afterClosed().subscribe(result => {
@@ -184,31 +250,6 @@ export class DetailsComponent {
         this.changeStateEntry()
     });
   }
-   openPromtDialog():void {
-      const dialogRef = this.dialog.open(PromtDialog, {
-        data:{ title:`Dinero dejado: ${this.entry.customer.name}`,
-         message:"Ingrese la cantidad de dinero que dejo el cliente",
-          cant:this.entry.paid || 0},
-      });
-  
-      dialogRef.afterClosed().subscribe(result => {
-        if (result !== undefined) {
-            console.log('The dialog was closed',result);
-            this.entryService.update(this.entry.id,{paid:(result.cant as number)})
-          .subscribe({
-            next: (res) => {
-              console.log(res);
-            },
-            error: (e) => {
-              console.log(e);
-            },
-            complete: () => {
-              this.loadData()
-            }
-        })
-      }
-    });
-    }
    openPromtObsDialog():void {
       const dialogRef = this.dialog.open(PromtDialog, {
         data:{ title:`Observacion: ${this.entry.customer.name}`,

@@ -1,6 +1,8 @@
 <!-- -->
 <ng-container *ngIf="!loading; else elseTemplate">
   <div class="details-page">
+    <h1 class="print-brand">Sauna Florida</h1>
+
     <div class="entry-header">
       <div>
         <p class="eyebrow">Detalle de entrada</p>
@@ -46,17 +48,34 @@
         <strong>{{getTotalCost() + getTotalCostProducts() | currency:'BOB':'symbol':'1.2-2':'es-BO'}}</strong>
       </section>
       <section class="summary-card">
-        <span>Monto pagado</span>
-        <div class="paid-value">
+        <span>Monto dejado</span>
+        <mat-form-field *ngIf="canManageSales(); else paidAmountReadOnly" appearance="outline" class="paid-amount-field">
+          <mat-label>Monto en Bs.</mat-label>
+          <input
+            matInput
+            type="number"
+            min="0"
+            step="1"
+            [(ngModel)]="paidAmount"
+            (ngModelChange)="onPaidAmountChange($event)"
+            (blur)="savePaidAmount()"
+            [disabled]="paidAmountSaving"
+            aria-label="Monto dejado en bolivianos">
+        </mat-form-field>
+        <ng-template #paidAmountReadOnly>
           <strong>{{entry.paid || 0 | currency:'BOB':'symbol':'1.2-2':'es-BO'}}</strong>
-          <button *ngIf="canManageSales()" mat-icon-button color="primary" (click)="openPromtDialog()" aria-label="Modificar monto pagado">
-            <mat-icon>edit</mat-icon>
-          </button>
-        </div>
+        </ng-template>
+        <span
+          class="paid-amount-status"
+          [class.error]="paidAmountStatus.startsWith('Ingresa') || paidAmountStatus.startsWith('No se pudo')"
+          aria-live="polite"
+          *ngIf="paidAmountStatus">
+          {{paidAmountStatus}}
+        </span>
       </section>
       <section class="summary-card highlight">
         <span>Saldo a pagar</span>
-        <strong>{{(getTotalCost() + getTotalCostProducts()) - (entry.paid || 0) | currency:'BOB':'symbol':'1.2-2':'es-BO'}}</strong>
+        <strong>{{(getTotalCost() + getTotalCostProducts()) - (paidAmount || 0) | currency:'BOB':'symbol':'1.2-2':'es-BO'}}</strong>
       </section>
     </div>
 
@@ -197,6 +216,10 @@
       </tr>
 
     </table>
+    <div class="print-product-total">
+      <span>Total productos entregados y pagados</span>
+      <strong>{{getTotalCostProducts() | currency:'BOB':'symbol':'1.2-2':'es-BO'}}</strong>
+    </div>
     <div class="product-totals" aria-label="Totales de productos">
       <div class="product-total-row">
         <span>Total entregado</span>

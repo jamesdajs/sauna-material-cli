@@ -54,10 +54,16 @@
     <ng-container matColumnDef="options">
       <th mat-header-cell *matHeaderCellDef>Acción</th>
       <td mat-cell *matCellDef="let row">
-        <button *ngIf="row.state === 0" mat-raised-button color="primary" (click)="deliver(row)" [disabled]="isDelivering(row)">
-          <mat-icon>check</mat-icon>
-          {{isDelivering(row) ? 'Guardando...' : 'Entregar'}}
-        </button>
+        <div class="order-actions">
+          <button *ngIf="row.state === 0" mat-raised-button color="primary" (click)="deliver(row)" [disabled]="isDelivering(row) || isDeleting(row)">
+            <mat-icon>check</mat-icon>
+            {{isDelivering(row) ? 'Guardando...' : 'Entregar'}}
+          </button>
+          <button *ngIf="role === 'admin'" mat-raised-button color="warn" (click)="deleteOrder(row)" [disabled]="isDeleting(row) || isDelivering(row)">
+            <mat-icon>delete</mat-icon>
+            {{isDeleting(row) ? 'Eliminando...' : 'Eliminar'}}
+          </button>
+        </div>
       </td>
     </ng-container>
 
@@ -101,9 +107,15 @@
         </dd>
       </div>
     </dl>
-    <button *ngIf="row.state === 0" mat-raised-button color="primary" (click)="deliver(row)" [disabled]="isDelivering(row)">
-      <mat-icon>check</mat-icon>
-      {{isDelivering(row) ? 'Guardando...' : 'Entregar pedido'}}
-    </button>
+    <div class="pending-card-actions">
+      <button *ngIf="row.state === 0" mat-raised-button color="primary" (click)="deliver(row)" [disabled]="isDelivering(row) || isDeleting(row)">
+        <mat-icon>check</mat-icon>
+        {{isDelivering(row) ? 'Guardando...' : 'Entregar pedido'}}
+      </button>
+      <button *ngIf="role === 'admin'" mat-raised-button color="warn" (click)="deleteOrder(row)" [disabled]="isDeleting(row) || isDelivering(row)">
+        <mat-icon>delete</mat-icon>
+        {{isDeleting(row) ? 'Eliminando...' : 'Eliminar pedido'}}
+      </button>
+    </div>
   </mat-card>
 </div>

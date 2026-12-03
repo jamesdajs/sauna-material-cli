@@ -16,6 +16,8 @@ import { ServiceService } from "src/app/services/service.service";
   styleUrls: ['./detail.dialog.sass']
 })
 export class DetailDialog implements OnInit {
+  submitting = false;
+  submitError = '';
   lockerData: Locker[] = [];
   serviceData: Service[] = [];
   arrayServiceSelect: DetailCreateRequest[] = [];
@@ -44,25 +46,38 @@ export class DetailDialog implements OnInit {
   }
 
   onNoClick(): void {
-    this.dialogRef.close();
+    if (!this.submitting) {
+      this.dialogRef.close();
+    }
   }
 
   create(): void {
-    if (!this.arrayServiceSelect.length) {
+    if (this.submitting || !this.arrayServiceSelect.length) {
       return;
     }
+
+    this.submitting = true;
+    this.submitError = '';
 
     const requests = this.arrayServiceSelect.map((service, index) =>
       this.detailService.create({
         serviceId: service.serviceId,
         price: service.price,
         cant: service.cant,
+        paid: service.paid,
         entryId: this.data.id,
         lockerId: index === 0 ? this.selectedLockerIds : [],
       })
     );
 
-    forkJoin(requests).subscribe(() => this.dialogRef.close(true));
+    forkJoin(requests).subscribe({
+      next: () => this.dialogRef.close(true),
+      error: error => {
+        console.error(error);
+        this.submitting = false;
+        this.submitError = 'No se pudieron agregar los servicios. Intenta nuevamente.';
+      }
+    });
   }
 
   selectService(event: MatSelectionListChange): void {
